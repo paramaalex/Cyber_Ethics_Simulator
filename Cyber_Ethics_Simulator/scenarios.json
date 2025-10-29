@@ -1,0 +1,22 @@
+{
+  "scenarios": [
+    {
+      "name": "Midnight South-Island Spike",
+      "description": "After-hours logins from new IP ranges across South Island; medium-high anomaly score.",
+      "evidence_strength": 0.65,
+      "context": {"offshore_risk": false, "partner_vendor": false}
+    },
+    {
+      "name": "Vendor Account Drift",
+      "description": "Contractor downloads larger datasets than usual; low anomaly.",
+      "evidence_strength": 0.5,
+      "context": {"offshore_risk": false, "partner_vendor": true}
+    },
+    {
+      "name": "Cross-Region Exfil Pattern",
+      "description": "Small repeated transfers to offshore region; high anomaly.",
+      "evidence_strength": 0.85,
+      "context": {"offshore_risk": true, "partner_vendor": false}
+    }
+  ]
+}
