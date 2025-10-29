@@ -59,8 +59,54 @@ st.markdown(
 )
 
 # --------------------- Load scenarios -----------------
-with open("scenarios.json", "r", encoding="utf-8") as f:
-    SCENES = json.load(f)["scenarios"]
+# --- Robust scenarios loader ---
+from pathlib import Path
+import json
+import streamlit as st
+
+HERE = Path(__file__).parent
+CANDIDATES = [
+    HERE / "scenarios.json",          # same folder as app.py
+    HERE.parent / "scenarios.json",   # one level up (repo root)
+]
+
+SCENES = None
+for p in CANDIDATES:
+    if p.exists():
+        with p.open("r", encoding="utf-8") as f:
+            SCENES = json.load(f)["scenarios"]
+        break
+
+if SCENES is None:
+    st.warning("`scenarios.json` not found on server. Loading built-in demo scenarios.")
+    SCENES = [
+        {
+            "name": "Cloud Anomaly Spike",
+            "description": "Sudden traffic surge from an offshore node.",
+            "evidence_strength": 0.65,
+            "services": ["Auth", "API"],
+            "data_categories": ["PII", "Access logs"],
+            "context": {
+                "offshore_risk": True,
+                "partner_vendor": False,
+                "shift_work_present": False,
+                "device_trust": "medium"
+            }
+        },
+        {
+            "name": "Insider Data Leak",
+            "description": "After-hours access from vendor account touching sensitive data.",
+            "evidence_strength": 0.55,
+            "services": ["DB", "S3"],
+            "data_categories": ["Customer records"],
+            "context": {
+                "offshore_risk": False,
+                "partner_vendor": True,
+                "shift_work_present": True,
+                "device_trust": "low"
+            }
+        }
+    ]
 
 scenario_names = [s["name"] for s in SCENES]
 s_name = st.sidebar.selectbox("📂 Scenario", scenario_names, index=0)
@@ -271,3 +317,4 @@ st.markdown(
     '<div class="footer">© AIML430 — Hybrid Capstone • Designed for Aotearoa context (kaitiakitanga • manaakitanga • whanaungatanga)</div>',
     unsafe_allow_html=True,
 )
+
